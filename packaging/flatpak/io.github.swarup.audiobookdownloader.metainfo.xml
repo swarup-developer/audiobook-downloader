@@ -25,6 +25,11 @@
   <url type="bugtracker">https://github.com/swarup-developer/audiobook-downloader/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.0.0" date="2026-12-26">
+      <description>
+        <p>Major release adding the redesigned native Linux GTK 4 app with Flatpak auto-update prompts, Debian (.deb), and Fedora (.rpm) packages.</p>
+      </description>
+    </release>
     <release version="1.3.0" date="2026-10-14">
       <description>
         <p>Linux GTK 4 port with Debian (.deb), Fedora (.rpm), and Flatpak support.</p>

@@ -5,7 +5,7 @@ All notable changes to **Audiobook Downloader** are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Jump to: [Unreleased](#unreleased) · [1.3.0](#130) · [1.2.0](#120) · [1.1.0](#110) · [1.0.0](#100)
+Jump to: [Unreleased](#unreleased) · [2.0.0](#200) · [1.3.0](#130) · [1.2.0](#120) · [1.1.0](#110) · [1.0.0](#100)
 
 > Release dates are given in **UTC**. The first public build finished at
 > 2026-09-17 19:23 UTC, which was already 2026-09-18 in the maintainer's local
@@ -16,6 +16,59 @@ Jump to: [Unreleased](#unreleased) · [1.3.0](#130) · [1.2.0](#120) · [1.1.0](
 ## [Unreleased]
 
 Nothing yet.
+
+---
+
+## [2.0.0] — 2026-12-26
+
+First major cross-platform release adding a redesigned native **Linux GTK 4** app
+with full Orca screen-reader support, **Flatpak** (with automatic update prompts),
+**Debian/Ubuntu/Linux Mint (`.deb` / `apt`)**, and **Fedora (`.rpm` / `dnf`)**
+packages alongside Windows.
+
+### Added
+
+- **Native Linux GTK 4 application (`AudiobookDownloader.Gtk`).** Clean, modern
+  layout using a GTK 4 `HeaderBar`, organized popover menu, rounded library card,
+  two-line book rows with `Downloaded` badges, inline Audible sign-in empty state,
+  and system semantic styling for Light, Dark, and High Contrast themes.
+- **Orca & AT-SPI accessibility on Linux.** Uses non-variadic
+  `gtk_accessible_update_property_value` (safe on `x86_64` and `arm64`) with exact
+  GTK 4 accessible property IDs and live `gtk_accessible_announce` status updates,
+  plus NVDA-pitched progress beeps via `pw-play`, `paplay`, `aplay`, or `ffplay`.
+- **All 7 interface languages on Linux.** Reuses the existing English, Hindi,
+  Spanish, Bengali, Marathi, Tamil, and right-to-left Urdu translations directly.
+- **Built-in Linux audio player (`ffplay`).** Supports play/pause, ±30s seeking,
+  speed control (`0.5x`–`3.0x`), skip silence, `Mp4Chapters` navigation, multi-file
+  folders, LibriVox zip extraction, sleep timer, bookmarks with deletion, resume
+  positions, and batched listening statistics.
+- **Flatpak release & automatic update prompts.** Ships a Flatpak bundle
+  (`audiobook-downloader-2.0.0-x86_64.flatpak`) with AppStream metadata and SVG
+  icon. On startup, Flatpak users are prompted automatically when a newer release
+  is available, with one-click download to `~/Downloads` and install via
+  `flatpak-spawn --host flatpak install --user -y --reinstall`, plus copy-command
+  and release-page fallbacks.
+- **Debian/Ubuntu/Mint (`.deb` / `apt`), Fedora (`.rpm` / `dnf`), and universal
+  `install.sh`.** Added packaging scripts under `packaging/linux/` and
+  `packaging/flatpak/`.
+- **Linux XDG & updater support in Core.** `KnownFolders.Downloads` now reads
+  `XDG_DOWNLOAD_DIR` / `user-dirs.dirs`; `UpdateChecker` and `Updater` handle
+  Linux `.flatpak`, `.deb`, `.rpm`, `.tar.gz`, and portable single-file updates.
+- **GitHub Actions CI & Releases for Linux.** Added `build-linux` (Ubuntu / `apt`),
+  `build-fedora` (Fedora / `dnf`), `build-flatpak`, and `release-linux` jobs, plus
+  headless `--self-test` verification.
+
+### Fixed
+
+- Fixed save-dialog cancellation overwriting `~/Downloads/audiobooks.csv` and made
+  folder/file pickers asynchronous so the UI and Orca stay responsive.
+- Fixed download queue progress tracking so completion/failure notifications are
+  never missed when multiple items finish quickly.
+- Fixed beep subprocess descriptor leaks and batched listening-log saves every
+  30 seconds instead of writing `settings.json` every second.
+- Reset saved playback position when a book finishes and ensured clean player
+  teardown on window close.
+- Replaced `Environment.Exit(0)` on self-update with graceful application shutdown.
 
 ---
 

@@ -1025,7 +1025,7 @@ internal sealed class MainWindow : IAudibleSignInWindow
     {
         try
         {
-            var version = typeof(MainWindow).Assembly.GetName().Version ?? new Version(1, 3, 0);
+            var version = typeof(MainWindow).Assembly.GetName().Version ?? new Version(2, 0, 0);
             var update = await UpdateChecker.CheckAsync(version);
             if (update is null)
             {

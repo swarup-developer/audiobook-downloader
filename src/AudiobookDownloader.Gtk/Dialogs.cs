@@ -148,7 +148,7 @@ internal static class Dialogs
 
     public static void ShowAbout(Gtk.Window parent)
     {
-        var version = typeof(Dialogs).Assembly.GetName().Version?.ToString(3) ?? "1.3.0";
+        var version = typeof(Dialogs).Assembly.GetName().Version?.ToString(3) ?? "2.0.0";
         var lines = new[]
         {
             Strings.T("About.Heading"),
@@ -261,7 +261,7 @@ internal static class Dialogs
         var root = Gtk.Box.New(Gtk.Orientation.Vertical, 10);
         GtkSupport.SetMargin(root, 14);
 
-        var current = typeof(Dialogs).Assembly.GetName().Version?.ToString(3) ?? "1.3.0";
+        var current = typeof(Dialogs).Assembly.GetName().Version?.ToString(3) ?? "2.0.0";
         var isFlatpak = Updater.IsFlatpak;
         var flatpakBundleUrl = isFlatpak && update.InstallerUrl?.EndsWith(".flatpak", StringComparison.OrdinalIgnoreCase) == true
             ? update.InstallerUrl
