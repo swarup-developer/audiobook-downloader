@@ -1,0 +1,139 @@
+# Builds and publishes a GPG-signed Flatpak OSTree repository + .flatpakref + .flatpakrepo
+# to GitHub Pages, enabling one-line `flatpak install --from ...` and automatic `flatpak update`.
+name: Flatpak Pages Repo
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: flatpak-pages
+  cancel-in-progress: false
+
+jobs:
+  build-repo:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak and GTK 4 tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder appstream-compose librsvg2-common libgtk-4-1 libgtk-4-dev gnupg
+          sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish single-file Linux binary
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          dotnet publish src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:Version="$VERSION" \
+            -o out-flatpak
+          mkdir -p stage-app
+          mv out-flatpak/AudiobookDownloader.Gtk stage-app/AudiobookDownload-linux-x64
+          chmod +x stage-app/AudiobookDownload-linux-x64
+
+      - name: Import GPG signing key
+        env:
+          FLATPAK_GPG_PRIVATE_KEY: ${{ secrets.FLATPAK_GPG_PRIVATE_KEY }}
+          FLATPAK_GPG_KEY_ID: ${{ secrets.FLATPAK_GPG_KEY_ID }}
+        run: |
+          GPG_HOME="$(mktemp -d)"
+          chmod 700 "$GPG_HOME"
+          printf '%s' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --homedir "$GPG_HOME" --batch --import
+          echo "GPG_HOME=$GPG_HOME" >> "$GITHUB_ENV"
+          echo "GPG_KEY_ID=$FLATPAK_GPG_KEY_ID" >> "$GITHUB_ENV"
+
+      - name: Build and sign OSTree Flatpak repo
+        run: |
+          APP_ID="io.github.swarup.audiobookdownloader"
+          REPO_URL="https://swarup-developer.github.io/audiobook-downloader/repo/"
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          RELEASE_DATE=$(date -u +%Y-%m-%d)
+
+          mkdir -p pages-site/repo build-work/stage build-work/build build-work/state
+          cp stage-app/AudiobookDownload-linux-x64 build-work/stage/AudiobookDownload-linux-x64
+          cp "packaging/flatpak/$APP_ID.desktop" "build-work/stage/$APP_ID.desktop"
+          cp "packaging/flatpak/$APP_ID.svg" "build-work/stage/$APP_ID.svg"
+          cp "packaging/flatpak/$APP_ID.png" "build-work/stage/$APP_ID.png"
+          cp "packaging/flatpak/$APP_ID.yml" "build-work/stage/$APP_ID.yml"
+          sed "s/version=\"[^\"]*\" date=\"[^\"]*\"/version=\"${VERSION}\" date=\"${RELEASE_DATE}\"/" \
+            "packaging/flatpak/$APP_ID.metainfo.xml" > "build-work/stage/$APP_ID.metainfo.xml"
+
+          flatpak-builder \
+            --force-clean \
+            --default-branch=stable \
+            --state-dir="$PWD/build-work/state" \
+            --repo="$PWD/pages-site/repo" \
+            --gpg-homedir="$GPG_HOME" \
+            --gpg-sign="$GPG_KEY_ID" \
+            "$PWD/build-work/build" \
+            "$PWD/build-work/stage/$APP_ID.yml"
+
+          flatpak build-update-repo \
+            --generate-static-deltas \
+            --prune \
+            --title="Audiobook Downloader" \
+            --gpg-homedir="$GPG_HOME" \
+            --gpg-sign="$GPG_KEY_ID" \
+            "$PWD/pages-site/repo"
+
+          # Generate .flatpakref, .flatpakrepo, landing page, icon, and .nojekyll
+          GPG_B64=$(gpg --homedir "$GPG_HOME" --export "$GPG_KEY_ID" | base64 -w0)
+
+          cat > "pages-site/$APP_ID.flatpakref" <<EOF
+          [Flatpak Ref]
+          Title=Audiobook Downloader
+          Name=$APP_ID
+          Branch=stable
+          Url=$REPO_URL
+          RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+          SuggestRemoteName=audiobook-downloader
+          IsRuntime=false
+          GPGKey=$GPG_B64
+          EOF
+
+          cat > "pages-site/audiobook-downloader.flatpakrepo" <<EOF
+          [Flatpak Repo]
+          Title=Audiobook Downloader
+          Url=$REPO_URL
+          Homepage=https://github.com/swarup-developer/audiobook-downloader
+          Comment=Accessible audiobook downloader and player for Linux
+          GPGKey=$GPG_B64
+          EOF
+
+          cp packaging/flatpak/index.html pages-site/index.html
+          cp "packaging/flatpak/$APP_ID.png" "pages-site/$APP_ID.png"
+          touch pages-site/.nojekyll
+
+          rm -rf "$GPG_HOME"
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-site
+
+  deploy-pages:
+    needs: build-repo
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

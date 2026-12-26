@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audiobook Downloader — Flatpak Repository</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 720px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+      line-height: 1.6;
+    }
+    header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    header img { width: 64px; height: 64px; border-radius: 14px; }
+    h1 { margin: 0; font-size: 1.75rem; }
+    .subtitle { margin: 0.2rem 0 0; opacity: 0.78; }
+    .btn {
+      display: inline-block;
+      background: #1c71d8;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      margin: 0.5rem 0.5rem 0.5rem 0;
+    }
+    .btn.secondary { background: transparent; color: inherit; border: 1px solid currentColor; opacity: 0.85; }
+    pre {
+      background: rgba(127, 127, 127, 0.14);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.92rem;
+    }
+    ul { padding-left: 1.25rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="io.github.swarup.audiobookdownloader.png" alt="Audiobook Downloader icon">
+    <div>
+      <h1>Audiobook Downloader</h1>
+      <p class="subtitle">Official GPG-signed Flatpak repository · Accessible GTK 4 &amp; Orca app</p>
+    </div>
+  </header>
+
+  <p>
+    Download and play free public-domain audiobooks from LibriVox, the Internet Archive,
+    and Project Gutenberg, or back up Audible books you own. Built for keyboard and screen-reader
+    users first, in 7 interface languages including right-to-left Urdu.
+  </p>
+
+  <p>
+    <a class="btn" href="io.github.swarup.audiobookdownloader.flatpakref">Install with Flatpak (Bazaar / Software Manager)</a>
+    <a class="btn secondary" href="https://github.com/swarup-developer/audiobook-downloader/releases/latest">All Downloads (.deb, .rpm, Windows)</a>
+  </p>
+
+  <h2>One-Line Install (Linux)</h2>
+  <pre><code>flatpak install --from https://swarup-developer.github.io/audiobook-downloader/io.github.swarup.audiobookdownloader.flatpakref</code></pre>
+
+  <h2>Automatic Updates</h2>
+  <p>
+    Once installed from this repository, <strong>Flatpak</strong> (and software centers such as
+    <strong>Bazaar</strong>, <strong>GNOME Software</strong>, and <strong>Linux Mint Software Manager</strong>)
+    updates Audiobook Downloader automatically whenever you update your apps:
+  </p>
+  <pre><code>flatpak update</code></pre>
+
+  <h2>Add Repository Manually</h2>
+  <pre><code>flatpak remote-add --if-not-exists audiobook-downloader https://swarup-developer.github.io/audiobook-downloader/audiobook-downloader.flatpakrepo</code></pre>
+
+  <h2>Links</h2>
+  <ul>
+    <li><a href="https://github.com/swarup-developer/audiobook-downloader">Source code on GitHub</a></li>
+    <li><a href="https://github.com/swarup-developer/audiobook-downloader/releases/latest">Latest GitHub Release (Windows, Debian, Fedora, Flatpak)</a></li>
+    <li><a href="https://github.com/swarup-developer/audiobook-downloader/issues">Report an issue</a></li>
+  </ul>
+</body>
+</html>
