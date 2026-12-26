@@ -5,6 +5,6 @@ Comment=Download and play audiobooks with keyboard and Orca screen-reader suppor
 Exec=audiobook-downloader
 Icon=audio-x-generic
 Terminal=false
-Categories=AudioVideo;Audio;Utility;
+Categories=AudioVideo;Audio;
 Keywords=audiobook;audible;librivox;gutenberg;archive;download;player;
 StartupNotify=true
