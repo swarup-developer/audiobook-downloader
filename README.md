@@ -1,14 +1,14 @@
 # Audiobook Downloader
 
-Audiobook Downloader is a free Windows app for downloading audiobooks and books to
-your computer. It can back up the Audible books you own, and it can search and
-download free public-domain books from LibriVox, the Internet Archive and Project
+Audiobook Downloader is a free **Windows and Linux** app for downloading audiobooks
+and books to your computer. It can back up the Audible books you own, and it can search
+and download free public-domain books from LibriVox, the Internet Archive and Project
 Gutenberg. A built-in player plays them, and remembers where you stopped.
 
 The app is built for keyboard and screen reader users first. Every control has a
 clear name, everything works without a mouse, and status changes are announced by
-your own screen reader (NVDA, JAWS or Narrator). The app never talks with a voice of
-its own.
+your own screen reader (**NVDA, JAWS or Narrator** on Windows; **Orca** on Linux via
+AT-SPI / GTK 4). The app never talks with a voice of its own.
 
 > **Personal use only.** The Audible part of this app is for books you have bought.
 > Audible only issues download licences for books in your own library, and this app
@@ -92,8 +92,33 @@ its own.
 
 ## Download and install
 
-Open the [latest release](https://github.com/swarup-developer/audiobook-downloader/releases/latest)
-and download one of two files. You do not need to install .NET for either.
+Open the [latest release (v2.0.0)](https://github.com/swarup-developer/audiobook-downloader/releases/latest)
+and pick the file for your system. You do not need to install .NET for any of them.
+
+### Linux (GTK 4 + Orca)
+
+- **Flatpak (recommended):** download `audiobook-downloader-x.y.z-x86_64.flatpak` and install:
+  ```bash
+  flatpak install --user ./audiobook-downloader-2.0.0-x86_64.flatpak
+  flatpak run io.github.swarup.audiobookdownloader
+  ```
+  Flatpak installs automatically prompt you when a newer GitHub Release is published,
+  download the updated `.flatpak` bundle to `~/Downloads`, and offer one-click update
+  (with copy-command and release-page fallbacks).
+- **Debian / Ubuntu / Linux Mint (`apt`):**
+  ```bash
+  sudo apt install ./audiobook-downloader_2.0.0_amd64.deb
+  ```
+- **Fedora (`dnf`):**
+  ```bash
+  sudo dnf install ./audiobook-downloader-2.0.0-1.x86_64.rpm
+  ```
+- **Portable binary / universal installer:** download `AudiobookDownload-linux-x64`
+  (and optionally `install.sh`, which installs GTK 4 and recommended tools such as
+  `ffmpeg`, `libnotify`, and `zenity` via `apt`, `dnf`, `pacman`, or `zypper`).
+  See [packaging/linux/README.md](packaging/linux/README.md) for details.
+
+### Windows (10 / 11, 64-bit)
 
 - **`AudiobookDownloader-Setup-x.y.z.exe` (recommended):** the installer. Run it and
   follow the steps. It installs for your user account, with no administrator
