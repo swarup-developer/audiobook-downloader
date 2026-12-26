@@ -99,13 +99,13 @@ and pick the file for your system. You do not need to install .NET for any of th
 
 - **Flatpak (recommended — one-line install + automatic `flatpak update`):**
   ```bash
-  flatpak install --from http://swarupbaral.me/audiobook-downloader/io.github.swarup.audiobookdownloader.flatpakref
+  flatpak install --from https://swarupbaral.me/audiobook-downloader/io.github.swarup.audiobookdownloader.flatpakref
   ```
   You can also add the GPG-signed repository directly or open the `.flatpakref` link
-  from [swarupbaral.me/audiobook-downloader](http://swarupbaral.me/audiobook-downloader/)
+  from [swarupbaral.me/audiobook-downloader](https://swarupbaral.me/audiobook-downloader/)
   in **Bazaar**, **GNOME Software**, or **Linux Mint Software Manager**:
   ```bash
-  flatpak remote-add --if-not-exists audiobook-downloader http://swarupbaral.me/audiobook-downloader/audiobook-downloader.flatpakrepo
+  flatpak remote-add --if-not-exists audiobook-downloader https://swarupbaral.me/audiobook-downloader/audiobook-downloader.flatpakrepo
   flatpak install audiobook-downloader io.github.swarup.audiobookdownloader
   ```
   Once installed, `flatpak update` (and your software center) updates the app automatically.

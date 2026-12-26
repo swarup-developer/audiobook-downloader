@@ -61,7 +61,7 @@ jobs:
       - name: Build and sign OSTree Flatpak repo
         run: |
           APP_ID="io.github.swarup.audiobookdownloader"
-          REPO_URL="http://swarupbaral.me/audiobook-downloader/repo/"
+          REPO_URL="https://swarupbaral.me/audiobook-downloader/repo/"
           VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
           RELEASE_DATE=$(date -u +%Y-%m-%d)
 
