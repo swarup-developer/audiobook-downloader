@@ -1,0 +1,29 @@
+name: Feature Request
+description: Suggest a new feature or improvement.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea that would make Audiobook Downloader better? Share it here!
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like added or improved?
+      placeholder: Describe your idea in plain words.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would this help?
+      placeholder: Tell us how you would use it.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Which version is this for?
+      options:
+        - Both Windows and Linux
+        - Linux only
+        - Windows only

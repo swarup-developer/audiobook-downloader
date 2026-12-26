@@ -1,0 +1,79 @@
+name: Bug Report
+description: Something didn't work as expected on Windows or Linux.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem! Please fill in whatever you can — you don't need technical knowledge.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem in your own words.
+      placeholder: "Example: When I pressed Download on a LibriVox book, nothing happened."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: List the simple steps you took.
+      placeholder: |
+        1. Open Audiobook Downloader
+        2. Choose a book source
+        3. Click ...
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      placeholder: "Example: I expected the download to start."
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which system are you using?
+      options:
+        - Linux — Flatpak
+        - Linux — Debian / Ubuntu / Linux Mint (.deb)
+        - Linux — Fedora (.rpm)
+        - Linux — Portable binary
+        - Windows 11
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Found in Help → About (for example, 2.0.0).
+      placeholder: 2.0.0
+  - type: dropdown
+    id: screen-reader
+    attributes:
+      label: Screen reader (if you use one)
+      options:
+        - None
+        - Orca (Linux)
+        - NVDA (Windows)
+        - JAWS (Windows)
+        - Narrator (Windows)
+        - Other
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options:
+        - English
+        - Hindi (हिन्दी)
+        - Spanish (Español)
+        - Bengali (বাংলা)
+        - Marathi (मराठी)
+        - Tamil (தமிழ்)
+        - Urdu (اردو)
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else or error message (optional)
+      description: Paste any error message shown on screen.

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Download Latest Release
+    url: https://github.com/swarup-developer/audiobook-downloader/releases/latest
+    about: Get the latest version for Linux (Flatpak, .deb, .rpm) and Windows.
+  - name: Full Changelog
+    url: https://github.com/swarup-developer/audiobook-downloader/blob/main/CHANGELOG.md
+    about: Read everything new in each release.
+  - name: Linux Flatpak Install Page
+    url: https://swarupbaral.me/audiobook-downloader/
+    about: Simple one-click Flatpak install instructions for Linux.

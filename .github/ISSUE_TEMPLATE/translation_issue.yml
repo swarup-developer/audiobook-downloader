@@ -1,0 +1,29 @@
+name: Translation / Language
+description: Fix a wording mistake or request a new interface language.
+title: "[Language]: "
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: What would you like to do?
+      options:
+        - Fix a translation error
+        - Request a new language
+        - Offer to help translate
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Which language?
+      placeholder: "Example: Hindi, Bengali, French"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Share the text that looks wrong and what it should say instead.
+    validations:
+      required: true

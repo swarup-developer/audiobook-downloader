@@ -1,0 +1,54 @@
+name: Accessibility / Screen Reader Issue
+description: Report a keyboard navigation, focus, or screen-reader issue (Orca, NVDA, JAWS, Narrator).
+title: "[Accessibility]: "
+labels: ["accessibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Audiobook Downloader is built for keyboard and screen-reader users first. Thank you for helping us make it better!
+  - type: dropdown
+    id: screen-reader
+    attributes:
+      label: Which screen reader are you using?
+      options:
+        - Orca (Linux)
+        - NVDA (Windows)
+        - JAWS (Windows)
+        - Narrator (Windows)
+        - Keyboard only (no screen reader)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Which system are you using?
+      options:
+        - Linux — Flatpak
+        - Linux — Debian / Ubuntu / Linux Mint (.deb)
+        - Linux — Fedora (.rpm)
+        - Linux — Portable binary
+        - Windows 11
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What went wrong?
+      description: Tell us what was not read aloud, mislabeled, hard to reach with the keyboard, or confusing.
+      placeholder: "Example: The Play button is not announced clearly in the player window."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What would make this easier or clearer?
+      placeholder: "Example: Announce \"Paused at 12 minutes 30 seconds\" when pressing Space."
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 2.0.0
