@@ -119,9 +119,17 @@ jobs:
           $end = ($rest | Select-String -Pattern '^## \[' | Select-Object -First 1).LineNumber
           $section = if ($end) { $rest[0..($end - 2)] } else { $rest }
           $intro = @(
-            "Audiobook Downloader $version for Windows 10 and 11 (64-bit). Download ``AudiobookDownloader-Setup-$version.exe`` below to install it (no administrator rights needed), or ``AudiobookDownload.exe`` to run it from any folder without installing. Either way, the app updates itself from now on.",
+            "Audiobook Downloader $version for Windows and Linux (64-bit).",
             "",
-            "Windows SmartScreen may warn the first time because the file is not code-signed: choose More info, then Run anyway. For personal backups of books you own only.",
+            "**Windows 10/11:** Download ``AudiobookDownloader-Setup-$version.exe`` (installer) or ``AudiobookDownload.exe`` (portable). SmartScreen may warn because the file is not code-signed: choose More info, then Run anyway.",
+            "",
+            "**Linux (GTK 4 + Orca accessibility):**",
+            "- Flatpak (recommended, auto-prompts for updates): ``audiobook-downloader-$version-x86_64.flatpak`` — install with ``flatpak install --user audiobook-downloader-$version-x86_64.flatpak``",
+            "- Debian / Ubuntu / Linux Mint (apt): ``audiobook-downloader_${version}_amd64.deb`` — install with ``sudo apt install ./audiobook-downloader_${version}_amd64.deb``",
+            "- Fedora (dnf): ``audiobook-downloader-$version-1.x86_64.rpm`` — install with ``sudo dnf install ./audiobook-downloader-$version-1.x86_64.rpm``",
+            "- Portable binary: ``AudiobookDownload-linux-x64`` (or run ``./install.sh`` to install dependencies automatically via apt/dnf)",
+            "",
+            "For personal backups of books you own only.",
             ""
           )
           ($intro + $section) -join "`n" | Out-File -Encoding utf8 release-notes.md
@@ -138,3 +146,68 @@ jobs:
             --title "Audiobook Downloader ${{ steps.version.outputs.version }}" `
             --notes-file release-notes.md `
             --target ${{ github.sha }}
+
+  release-linux:
+    needs: release
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: version
+        run: |
+          version=$( [ "${{ github.event_name }}" = "workflow_dispatch" ] && echo "${{ inputs.version }}" || echo "${{ github.ref_name }}" )
+          version="${version#v}"
+          version="${version#V}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install GTK 4 and packaging tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgtk-4-dev dpkg-dev rpm flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish single-file Linux binary
+        run: |
+          dotnet publish src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -p:Version="${{ steps.version.outputs.version }}" \
+            -o out-linux
+          mkdir -p release-linux
+          mv out-linux/AudiobookDownloader.Gtk release-linux/AudiobookDownload-linux-x64
+          chmod +x release-linux/AudiobookDownload-linux-x64
+
+      - name: Self-test Linux binary
+        run: |
+          ./release-linux/AudiobookDownload-linux-x64 --self-test linux-self-test-report.txt
+          cat linux-self-test-report.txt
+
+      - name: Build Debian (.deb), Fedora (.rpm), and Flatpak (.flatpak) packages
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          ./packaging/linux/build-deb.sh "$VERSION" release-linux/AudiobookDownload-linux-x64 release-linux
+          ./packaging/linux/build-rpm.sh "$VERSION" release-linux/AudiobookDownload-linux-x64 release-linux
+          ./packaging/flatpak/build-flatpak.sh "$VERSION" release-linux/AudiobookDownload-linux-x64 release-linux
+          cp packaging/linux/install.sh release-linux/install.sh
+
+      - name: Upload Linux packages to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          gh release upload "${{ steps.version.outputs.tag }}" \
+            release-linux/AudiobookDownload-linux-x64 \
+            "release-linux/audiobook-downloader_${VERSION}_amd64.deb" \
+            "release-linux/audiobook-downloader-${VERSION}-1.x86_64.rpm" \
+            "release-linux/audiobook-downloader-${VERSION}-x86_64.flatpak" \
+            release-linux/install.sh \
+            --clobber

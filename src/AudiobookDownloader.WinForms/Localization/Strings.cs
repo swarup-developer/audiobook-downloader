@@ -94,6 +94,7 @@ internal static partial class Strings
     /// <summary>True when the selected language is right-to-left (none today, but ready).</summary>
     public static bool IsRightToLeft => _current is "ar" or "he" or "fa" or "ur";
 
+#if !LINUX_GTK
     /// <summary>
     /// Lays a window out right to left for a right-to-left language (Urdu), and left
     /// to right otherwise. Every window calls this as it is built.
@@ -103,6 +104,7 @@ internal static partial class Strings
         form.RightToLeft = IsRightToLeft ? RightToLeft.Yes : RightToLeft.No;
         form.RightToLeftLayout = IsRightToLeft;
     }
+#endif
 
     /// <summary>
     /// The plain text a screen reader speaks: keyboard-mnemonic ampersands

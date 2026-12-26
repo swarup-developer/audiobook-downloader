@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Audiobook Downloader
+Comment=Download and play audiobooks with keyboard and Orca screen-reader support
+Exec=audiobook-downloader
+Icon=audio-x-generic
+Terminal=false
+Categories=AudioVideo;Audio;Utility;
+Keywords=audiobook;audible;librivox;gutenberg;archive;download;player;
+StartupNotify=true

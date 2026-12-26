@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3584e4"/>
+      <stop offset="100%" stop-color="#1c5bb8"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)"/>
+  <!-- Headphones arch -->
+  <path d="M36 66 C36 44, 92 44, 92 66" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
+  <!-- Ear cups -->
+  <rect x="28" y="62" width="16" height="28" rx="8" fill="#ffffff"/>
+  <rect x="84" y="62" width="16" height="28" rx="8" fill="#ffffff"/>
+  <!-- Open book / audio wave base -->
+  <path d="M48 80 Q64 72 64 90 Q64 72 80 80 L80 98 Q64 90 64 102 Q64 90 48 98 Z" fill="#ffffff" opacity="0.92"/>
+</svg>

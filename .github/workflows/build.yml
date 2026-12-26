@@ -80,3 +80,151 @@ jobs:
             app/AudiobookDownload.exe
             app/AudiobookDownloader-Setup-*.exe
           retention-days: 30
+
+  build-linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install GTK 4 runtime libraries (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgtk-4-dev dpkg-dev
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build GTK 4 Linux app
+        run: dotnet build src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj -c Release
+
+      - name: Self-test (headless)
+        run: |
+          dotnet src/AudiobookDownloader.Gtk/bin/Release/net10.0/AudiobookDownloader.Gtk.dll --self-test linux-self-test-report.txt
+          cat linux-self-test-report.txt
+
+      - name: Keep the Linux self-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-self-test-report
+          path: linux-self-test-report.txt
+          if-no-files-found: ignore
+
+      - name: Publish single-file Linux binary
+        run: |
+          dotnet publish src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o out-linux
+          mkdir -p app-linux
+          mv out-linux/AudiobookDownloader.Gtk app-linux/AudiobookDownload-linux-x64
+          chmod +x app-linux/AudiobookDownload-linux-x64
+
+      - name: Self-test published Linux binary
+        run: |
+          ./app-linux/AudiobookDownload-linux-x64 --self-test linux-bin-self-test.txt
+          tail -n 3 linux-bin-self-test.txt
+
+      - name: Build Debian package (.deb)
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          ./packaging/linux/build-deb.sh "$VERSION" app-linux/AudiobookDownload-linux-x64 app-linux
+          dpkg-deb --info app-linux/audiobook-downloader_${VERSION}_amd64.deb
+
+      - name: Keep Debian binary and .deb package
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudiobookDownload-linux-debian-${{ github.sha }}
+          path: |
+            app-linux/AudiobookDownload-linux-x64
+            app-linux/audiobook-downloader_*.deb
+          retention-days: 30
+
+  build-fedora:
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    steps:
+      - name: Install dependencies (dnf)
+        run: |
+          dnf install -y git gtk4 rpm-build libicu openssl-libs zlib findutils curl tar gzip
+
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          bash /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/local/dotnet
+          echo "/usr/local/dotnet" >> "$GITHUB_PATH"
+          /usr/local/dotnet/dotnet --info
+
+      - name: Publish single-file Linux binary on Fedora
+        run: |
+          dotnet publish src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o out-fedora
+          mkdir -p app-fedora
+          mv out-fedora/AudiobookDownloader.Gtk app-fedora/AudiobookDownload-linux-x64
+          chmod +x app-fedora/AudiobookDownload-linux-x64
+
+      - name: Self-test on Fedora
+        run: |
+          ./app-fedora/AudiobookDownload-linux-x64 --self-test fedora-self-test.txt
+          cat fedora-self-test.txt
+
+      - name: Build Fedora package (.rpm)
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          ./packaging/linux/build-rpm.sh "$VERSION" app-fedora/AudiobookDownload-linux-x64 app-fedora
+          rpm -qip app-fedora/audiobook-downloader-${VERSION}-1.x86_64.rpm
+
+      - name: Keep Fedora .rpm package
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudiobookDownload-linux-fedora-${{ github.sha }}
+          path: app-fedora/audiobook-downloader-*.rpm
+          retention-days: 30
+
+  build-flatpak:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak tools (apt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder libgtk-4-1 libgtk-4-dev
+          sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish single-file Linux binary
+        run: |
+          dotnet publish src/AudiobookDownloader.Gtk/AudiobookDownloader.Gtk.csproj \
+            -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+            -o out-flatpak
+          mkdir -p app-flatpak
+          mv out-flatpak/AudiobookDownloader.Gtk app-flatpak/AudiobookDownload-linux-x64
+          chmod +x app-flatpak/AudiobookDownload-linux-x64
+
+      - name: Build Flatpak bundle (.flatpak)
+        run: |
+          VERSION=$(grep -oPm1 '(?<=<Version>)[^<]+' Directory.Build.props)
+          ./packaging/flatpak/build-flatpak.sh "$VERSION" app-flatpak/AudiobookDownload-linux-x64 app-flatpak
+
+      - name: Keep Flatpak bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudiobookDownload-flatpak-${{ github.sha }}
+          path: app-flatpak/audiobook-downloader-*.flatpak
+          retention-days: 30

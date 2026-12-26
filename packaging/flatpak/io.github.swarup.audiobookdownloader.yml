@@ -1,0 +1,35 @@
+id: io.github.swarup.audiobookdownloader
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: audiobook-downloader
+
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --filesystem=xdg-download
+  - --talk-name=org.a11y.Bus
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.Flatpak
+
+modules:
+  - name: audiobook-downloader
+    buildsystem: simple
+    build-commands:
+      - install -D -m 0755 AudiobookDownload-linux-x64 /app/bin/audiobook-downloader
+      - install -D -m 0644 io.github.swarup.audiobookdownloader.desktop /app/share/applications/io.github.swarup.audiobookdownloader.desktop
+      - install -D -m 0644 io.github.swarup.audiobookdownloader.metainfo.xml /app/share/metainfo/io.github.swarup.audiobookdownloader.metainfo.xml
+      - install -D -m 0644 io.github.swarup.audiobookdownloader.svg /app/share/icons/hicolor/scalable/apps/io.github.swarup.audiobookdownloader.svg
+    sources:
+      - type: file
+        path: AudiobookDownload-linux-x64
+      - type: file
+        path: io.github.swarup.audiobookdownloader.desktop
+      - type: file
+        path: io.github.swarup.audiobookdownloader.metainfo.xml
+      - type: file
+        path: io.github.swarup.audiobookdownloader.svg

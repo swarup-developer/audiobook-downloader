@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);LINUX_GTK</DefineConstants>
+    <AssemblyName>AudiobookDownloader.Gtk</AssemblyName>
+    <AssemblyTitle>Audiobook Downloader</AssemblyTitle>
+    <Product>Audiobook Downloader</Product>
+    <Description>Download and back up your audiobooks (GTK 4 Linux port)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AudiobookDownloader.Core\AudiobookDownloader.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GirCore.Gtk-4.0" Version="0.8.1" />
+  </ItemGroup>
+
+  <!-- Reuse all 7 interface languages and the Audible redirect validator directly. -->
+  <ItemGroup>
+    <Compile Include="..\AudiobookDownloader.WinForms\Localization\*.cs"
+             Link="Localization\%(Filename)%(Extension)" />
+    <Compile Include="..\AudiobookDownloader.WinForms\AudibleSignInRedirect.cs"
+             Link="AudibleSignInRedirect.cs" />
+  </ItemGroup>
+
+</Project>

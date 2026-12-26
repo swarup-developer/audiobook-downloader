@@ -56,7 +56,8 @@ public static class UpdateChecker
             : ReleasesPage;
         var notes = root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "";
 
-        // The files attached to the release: the setup program and the portable exe.
+        // The files attached to the release: on Windows, the setup program and the
+        // portable exe; on Linux, the Linux x64 build (binary or archive).
         string? installer = null, portable = null;
         if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
         {
@@ -64,16 +65,48 @@ public static class UpdateChecker
             {
                 var name = asset.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
                 var link = asset.TryGetProperty("browser_download_url", out var d) ? d.GetString() : null;
-                if (string.IsNullOrWhiteSpace(link) || !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(link))
                     continue;
-                if (name.Contains("setup", StringComparison.OrdinalIgnoreCase))
-                    installer ??= link;
-                else
-                    portable ??= link;
+
+                if (OperatingSystem.IsWindows())
+                {
+                    if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (name.Contains("setup", StringComparison.OrdinalIgnoreCase))
+                        installer ??= link;
+                    else
+                        portable ??= link;
+                }
+                else if (OperatingSystem.IsLinux())
+                {
+                    if (Updater.IsFlatpak && name.EndsWith(".flatpak", StringComparison.OrdinalIgnoreCase))
+                        installer ??= link;
+                    else if (name.EndsWith(".deb", StringComparison.OrdinalIgnoreCase) && IsDebianLike())
+                        installer ??= link;
+                    else if (name.EndsWith(".rpm", StringComparison.OrdinalIgnoreCase) && IsFedoraLike())
+                        installer ??= link;
+                    else if (name.Contains("linux", StringComparison.OrdinalIgnoreCase) &&
+                             !name.EndsWith(".deb", StringComparison.OrdinalIgnoreCase) &&
+                             !name.EndsWith(".rpm", StringComparison.OrdinalIgnoreCase) &&
+                             !name.EndsWith(".flatpak", StringComparison.OrdinalIgnoreCase))
+                        portable ??= link;
+                }
             }
         }
 
         return new UpdateInfo(latest, url, notes, installer, portable);
+    }
+
+    private static bool IsDebianLike() => HasCommand("dpkg-deb") || File.Exists("/etc/debian_version");
+    private static bool IsFedoraLike() => HasCommand("rpm") && (File.Exists("/etc/fedora-release") || File.Exists("/etc/redhat-release"));
+
+    private static bool HasCommand(string name)
+    {
+        var pathVar = Environment.GetEnvironmentVariable("PATH");
+        if (string.IsNullOrEmpty(pathVar))
+            return false;
+        return pathVar.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Any(dir => File.Exists(Path.Combine(dir, name)));
     }
 
     /// <summary>"v1.2.0", "1.2" and "1.2.0-beta" all read as versions; anything else is null.</summary>

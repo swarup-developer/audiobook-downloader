@@ -38,8 +38,52 @@ public static class KnownFolders
                 }
             }
 
+            if (OperatingSystem.IsLinux())
+            {
+                var xdg = ReadLinuxDownloadsDir();
+                if (!string.IsNullOrWhiteSpace(xdg))
+                    return xdg;
+            }
+
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         }
+    }
+
+    private static string? ReadLinuxDownloadsDir()
+    {
+        var env = Environment.GetEnvironmentVariable("XDG_DOWNLOAD_DIR");
+        if (!string.IsNullOrWhiteSpace(env) && Path.IsPathRooted(env))
+            return env;
+
+        try
+        {
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            var configHome = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+            if (string.IsNullOrWhiteSpace(configHome))
+                configHome = Path.Combine(home, ".config");
+
+            var userDirs = Path.Combine(configHome, "user-dirs.dirs");
+            if (!File.Exists(userDirs))
+                return null;
+
+            foreach (var raw in File.ReadLines(userDirs))
+            {
+                var line = raw.Trim();
+                if (!line.StartsWith("XDG_DOWNLOAD_DIR=", StringComparison.Ordinal))
+                    continue;
+
+                var value = line["XDG_DOWNLOAD_DIR=".Length..].Trim().Trim('"');
+                value = value.Replace("$HOME", home, StringComparison.Ordinal);
+                if (Path.IsPathRooted(value))
+                    return value;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Fall through to ~/Downloads.
+        }
+
+        return null;
     }
 
     [DllImport("shell32.dll")]
