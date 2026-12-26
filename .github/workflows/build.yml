@@ -198,7 +198,7 @@ jobs:
       - name: Install Flatpak tools (apt)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder libgtk-4-1 libgtk-4-dev
+          sudo apt-get install -y flatpak flatpak-builder appstream-compose librsvg2-common libgtk-4-1 libgtk-4-dev
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 

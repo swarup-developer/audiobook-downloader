@@ -166,7 +166,7 @@ jobs:
       - name: Install GTK 4 and packaging tools (apt)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libgtk-4-1 libgtk-4-dev dpkg-dev rpm flatpak flatpak-builder
+          sudo apt-get install -y libgtk-4-1 libgtk-4-dev dpkg-dev rpm flatpak flatpak-builder appstream-compose librsvg2-common
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y flathub org.gnome.Platform//51 org.gnome.Sdk//51
 
