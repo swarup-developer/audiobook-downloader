@@ -29,6 +29,7 @@ RELEASE_DATE="$(date -u +%Y-%m-%d)"
 sed "s/version=\"[^\"]*\" date=\"[^\"]*\"/version=\"${VERSION}\" date=\"${RELEASE_DATE}\"/" \
     "$SCRIPT_DIR/$APP_ID.metainfo.xml" > "$STAGE/$APP_ID.metainfo.xml"
 cp "$SCRIPT_DIR/$APP_ID.svg" "$STAGE/$APP_ID.svg"
+cp "$SCRIPT_DIR/$APP_ID.png" "$STAGE/$APP_ID.png"
 cp "$SCRIPT_DIR/$APP_ID.yml" "$STAGE/$APP_ID.yml"
 
 STATE_DIR="$WORK_DIR/state"

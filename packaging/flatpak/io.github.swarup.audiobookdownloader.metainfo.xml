@@ -2,6 +2,9 @@
 <component type="desktop-application">
   <id>io.github.swarup.audiobookdownloader</id>
   <name>Audiobook Downloader</name>
+  <developer id="io.github.swarup">
+    <name>Swarup Baral</name>
+  </developer>
   <summary>Download and play audiobooks with keyboard and Orca support</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
